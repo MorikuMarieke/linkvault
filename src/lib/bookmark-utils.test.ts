@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Bookmark } from "@/src/types/bookmark";
+import type { Bookmark } from "../types/bookmark";
 import {
   filterBookmarksByTag,
   hasRequiredBookmarkFields,
   parseTags,
-} from "@/src/lib/bookmark-utils";
+} from "./bookmark-utils";
 
 const now = "2026-04-22T10:00:00.000Z";
 
