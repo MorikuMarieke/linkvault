@@ -11,3 +11,4 @@ alwaysApply: true
 - Use English for code, Dutch for UI text
 - Prefer server components unless interactivity
   is needed
+- When creating a new feature with Plan mode, always make a new feature branch
