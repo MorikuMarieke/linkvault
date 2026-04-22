@@ -12,11 +12,11 @@ export function TagManager({ tags, onRename, onDelete }: TagManagerProps) {
   const [fromTag, setFromTag] = useState("");
   const [toTag, setToTag] = useState("");
   const [error, setError] = useState("");
-  const canRename = Boolean(fromTag) && Boolean(toTag.trim());
+  const canRename = tags.includes(fromTag) && Boolean(toTag.trim());
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!fromTag) {
+    if (!fromTag || !tags.includes(fromTag)) {
       setError("Kies eerst een bestaande tag.");
       return;
     }

@@ -11,6 +11,15 @@ export function parseTags(input: string): string[] {
   );
 }
 
+export function filterBookmarksByTag(bookmarks: Bookmark[], activeTag: string | null): Bookmark[] {
+  if (!activeTag) {
+    return bookmarks;
+  }
+
+  const normalizedTag = activeTag.trim().toLowerCase();
+  return bookmarks.filter((bookmark) => bookmark.tags.includes(normalizedTag));
+}
+
 export function isValidUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
@@ -18,6 +27,10 @@ export function isValidUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function hasRequiredBookmarkFields(title: string, url: string): boolean {
+  return Boolean(title.trim()) && isValidUrl(url.trim());
 }
 
 export function getAllTags(bookmarks: Bookmark[]): string[] {
@@ -35,8 +48,17 @@ export function renameTagInBookmarks(
   if (!from || !to || from === to) return bookmarks;
 
   return bookmarks.map((bookmark) => {
+    const hasTagToRename = bookmark.tags.includes(from);
+    if (!hasTagToRename) {
+      return bookmark;
+    }
+
     const tags = bookmark.tags.map((tag) => (tag === from ? to : tag));
-    return { ...bookmark, tags: Array.from(new Set(tags)), updatedAt: new Date().toISOString() };
+    return {
+      ...bookmark,
+      tags: Array.from(new Set(tags)),
+      updatedAt: new Date().toISOString(),
+    };
   });
 }
 
@@ -44,9 +66,16 @@ export function removeTagFromBookmarks(bookmarks: Bookmark[], tagToRemove: strin
   const normalizedTag = tagToRemove.trim().toLowerCase();
   if (!normalizedTag) return bookmarks;
 
-  return bookmarks.map((bookmark) => ({
-    ...bookmark,
-    tags: bookmark.tags.filter((tag) => tag !== normalizedTag),
-    updatedAt: new Date().toISOString(),
-  }));
+  return bookmarks.map((bookmark) => {
+    const tags = bookmark.tags.filter((tag) => tag !== normalizedTag);
+    if (tags.length === bookmark.tags.length) {
+      return bookmark;
+    }
+
+    return {
+      ...bookmark,
+      tags,
+      updatedAt: new Date().toISOString(),
+    };
+  });
 }

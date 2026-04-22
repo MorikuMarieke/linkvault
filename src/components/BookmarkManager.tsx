@@ -5,7 +5,14 @@ import { BookmarkForm, type BookmarkFormValues } from "@/src/components/Bookmark
 import { BookmarkList } from "@/src/components/BookmarkList";
 import { TagFilter } from "@/src/components/TagFilter";
 import { TagManager } from "@/src/components/TagManager";
-import { getAllTags, isValidUrl, parseTags, removeTagFromBookmarks, renameTagInBookmarks } from "@/src/lib/bookmark-utils";
+import {
+  filterBookmarksByTag,
+  getAllTags,
+  hasRequiredBookmarkFields,
+  parseTags,
+  removeTagFromBookmarks,
+  renameTagInBookmarks,
+} from "@/src/lib/bookmark-utils";
 import type { Bookmark } from "@/src/types/bookmark";
 
 const initialForm: BookmarkFormValues = { url: "", title: "", description: "", tagsInput: "" };
@@ -18,7 +25,10 @@ export function BookmarkManager() {
   const [form, setForm] = useState<BookmarkFormValues>(initialForm);
 
   const allTags = useMemo(() => getAllTags(bookmarks), [bookmarks]);
-  const filtered = useMemo(() => (activeTag ? bookmarks.filter((b) => b.tags.includes(activeTag)) : bookmarks), [activeTag, bookmarks]);
+  const filtered = useMemo(
+    () => filterBookmarksByTag(bookmarks, activeTag),
+    [activeTag, bookmarks],
+  );
 
   const resetForm = () => {
     setForm(initialForm);
@@ -31,7 +41,9 @@ export function BookmarkManager() {
     const trimmedTitle = form.title.trim();
     const trimmedDescription = form.description.trim();
 
-    if (!trimmedTitle || !isValidUrl(trimmedUrl)) return setError("Vul een geldige URL en titel in.");
+    if (!hasRequiredBookmarkFields(trimmedTitle, trimmedUrl)) {
+      return setError("Vul een geldige URL en titel in.");
+    }
     setError("");
     const now = new Date().toISOString();
     const payload = {
